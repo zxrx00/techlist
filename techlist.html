@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZXRX's tech list</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ==========================================================
+   1. COLORES (cambia aquí la paleta de toda la web)
+   ========================================================== */
+:root {
+  --bg: #eef1f5;            /* fondo de la página */
+  --surface: #ffffff;       /* tarjetas, tablas, cabecera */
+  --ink: #14202e;           /* texto principal */
+  --muted: #5d6b7b;         /* texto secundario */
+  --line: #d9dfe7;          /* bordes */
+  --accent: #1d4ed8;        /* color de acento */
+  --accent-soft: #e1e9fc;   /* fondo de las etiquetas */
+  --on-accent: #ffffff;     /* texto sobre el acento */
+  --head: #f5f7fa;          /* cabecera de tablas */
+
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Modo oscuro automático (según el sistema) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1620;
+    --surface: #17212e;
+    --ink: #e8edf3;
+    --muted: #93a1b2;
+    --line: #27354a;
+    --accent: #7aa2ff;
+    --accent-soft: #1d2d4d;
+    --on-accent: #0f1620;
+    --head: #1b2736;
+    color-scheme: dark;
+  }
+}
+
+/* Modo oscuro forzado: añade data-theme="dark" a <html> */
+:root[data-theme="dark"] {
+  --bg: #0f1620;
+  --surface: #17212e;
+  --ink: #e8edf3;
+  --muted: #93a1b2;
+  --line: #27354a;
+  --accent: #7aa2ff;
+  --accent-soft: #1d2d4d;
+  --on-accent: #0f1620;
+  --head: #1b2736;
+  color-scheme: dark;
+}
+
+/* ==========================================================
+   2. BASE
+   ========================================================== */
+*  { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 70px);
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.6 Inter, system-ui, sans-serif;
+}
+
+/* Tapa la zona del notch en móviles */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--surface);
+  z-index: 10;
+}
+
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ==========================================================
+   3. CABECERA Y NAVEGACIÓN
+   ========================================================== */
+.top {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 9;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.top__bar {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 10px 20px;
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.nav a:hover { color: var(--ink); background: var(--head); }
+
+/* ==========================================================
+   4. PORTADA
+   ========================================================== */
+.hero { padding: 64px 0 32px; }
+
+.hero h1 {
+  font: 800 clamp(2.2rem, 6vw, 4rem)/1.05 Sora, sans-serif;
+  letter-spacing: -.03em;
+  margin: 0 0 16px;
+  max-width: 15ch;
+}
+
+.hero__lead {
+  color: var(--muted);
+  max-width: 62ch;
+  margin: 0 0 28px;
+  font-size: 1.05rem;
+}
+
+/* Tarjetas de estadísticas */
+.stats { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 32px; }
+
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 20px;
+  min-width: 150px;
+}
+.stat strong { display: block; font: 700 1.6rem/1.2 Sora, sans-serif; }
+.stat span   { color: var(--muted); font-size: .85rem; }
+
+/* Selector + buscador */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.toggle {
+  display: inline-flex;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px;
+}
+.toggle button {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 600 14px Inter, sans-serif;
+  padding: 8px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.toggle button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.search {
+  flex: 1;
+  min-width: 200px;
+  max-width: 340px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 10px 16px;
+  font: 400 15px Inter, sans-serif;
+}
+
+.intro { margin: 20px 0 0; color: var(--muted); font-size: .95rem; max-width: 70ch; }
+
+/* ==========================================================
+   5. SECCIONES Y TABLAS
+   ========================================================== */
+.section { padding-top: 44px; }
+.section h2 {
+  font: 700 1.5rem/1.2 Sora, sans-serif;
+  letter-spacing: -.02em;
+  margin: 0 0 6px;
+}
+.section__count { color: var(--muted); font-size: .9rem; margin: 0 0 14px; }
+
+.table-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow-x: auto;
+}
+
+table { width: 100%; border-collapse: collapse; min-width: 640px; font-size: .93rem; }
+
+th {
+  background: var(--head);
+  text-align: left;
+  font-weight: 600;
+  font-size: .82rem;
+  color: var(--muted);
+  padding: 10px 16px;
+}
+td { padding: 12px 16px; border-top: 1px solid var(--line); vertical-align: top; }
+
+.cell-muted  { color: var(--muted); white-space: nowrap; }  /* categoría y año */
+.cell-name   { font-weight: 600; }                           /* nombre del producto */
+.cell-detail { color: var(--muted); }                        /* detalles */
+.cell-price  { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.tag {
+  display: inline-block;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 6px;
+  padding: 1px 8px;
+  font-size: .78rem;
+  font-weight: 600;
+}
+.undefined { color: var(--muted); font-weight: 400; font-style: italic; }
+.empty     { padding: 18px; color: var(--muted); }
+
+footer { padding: 56px 0 48px; color: var(--muted); font-size: .85rem; }
+
+@media (max-width: 600px) {
+  .hero { padding-top: 40px; }
+  .top__bar { padding: 8px 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ==========================================================
+     HTML: la estructura. Los textos fijos se editan aquí.
+     ========================================================== -->
+<header class="top">
+  <div class="top__bar"><nav class="nav" id="nav" aria-label="Secciones"></nav></div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>ZXRX's tech list</h1>
+    <p class="hero__lead">
+      Durante años publiqué listas de recomendaciones, pero mantenerlas al día
+      era demasiado trabajo. Ahora muestro directamente lo que uso y lo que
+      busco para cambiarlo.
+    </p>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="controls">
+      <div class="toggle" role="group" aria-label="Vista">
+        <button id="btn-setup" aria-pressed="true">Mi setup</button>
+        <button id="btn-watchlist" aria-pressed="false">Watchlist</button>
+      </div>
+      <input class="search" id="search" type="search"
+             placeholder="Buscar producto o categoría" aria-label="Buscar">
+    </div>
+
+    <p class="intro" id="intro"></p>
+  </div>
+
+  <div id="content"></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    Los precios son los que pagué o los que considero bien pagados, y pueden haber cambiado.
+  </div>
+</footer>
+
+<script>
+/* ==========================================================
+   DATOS — AQUÍ ES DONDE EDITAS TU CONTENIDO
+   ----------------------------------------------------------
+   Cada producto es una línea. Campos:
+     tipo      → categoría (Smartphone, CPU, Monitor...)
+     producto  → nombre del producto (déjalo fuera si aún no lo tienes)
+     detalles  → especificaciones
+     precio    → número sin símbolo (866). Si no lo sabes, usa "—" o quítalo
+     anio      → año de compra (solo en Mi setup)
+
+   Para añadir un producto: copia una línea y cambia los valores.
+   Para añadir una sección: copia un bloque entero "Nombre": [ ... ],
+   Los huecos sin producto salen como "Sin definir".
+   ========================================================== */
+
+const MI_SETUP = {
+  "Portables": [
+    { tipo: "Smartphone", producto: "Samsung Galaxy S25 Ultra", detalles: "Snapdragon 8 Elite, 12/512GB, WQHD+, Android (One UI)", precio: 866, anio: 2025 },
+    { tipo: "Tablet" },
+    { tipo: "Portátil",   producto: "ASUS ZenBook 14 UM425QA", detalles: "AMD Ryzen 7 5800H, panel IPS, 16/512GB", precio: 372, anio: 2026 },
+    { tipo: "Headphones" },
+    { tipo: "Earphones",  producto: "CMF by Nothing Buds Pro 2", detalles: "ANC 50dB, driver 11mm y tweeter 6mm, IP55", precio: 40, anio: 2025 },
+    { tipo: "Smartwatch", producto: "Amazfit Active 2", detalles: "AMOLED 1.32”, 270mAh", precio: 69, anio: 2025 },
+  ],
+
+  "PC": [
+    { tipo: "CPU",        producto: "AMD Ryzen 5 2600", detalles: "3.4GHz", precio: 124, anio: 2019 },
+    { tipo: "GPU",        producto: "ASUS ROG Strix AMD RX 570", detalles: "4GB GDDR5", precio: 100, anio: 2019 },
+    { tipo: "Placa Base", producto: "Gigabyte B450 DS3H", precio: 50, anio: 2019 },
+    { tipo: "RAM",        producto: "Crucial Ballistix Sport LT 3200", detalles: "16GB (2x8)", precio: 62, anio: 2019 },
+    { tipo: "Disco Duro", producto: "Crucial BX500", detalles: "240GB SSD", precio: 30, anio: 2019 },
+    { tipo: "Disco Duro", producto: "Crucial BX500", detalles: "480GB SSD", precio: 35, anio: 2019 },
+    { tipo: "Disco Duro", producto: "Seagate Barracuda", detalles: "1TB HDD", precio: 31, anio: 2019 },
+    { tipo: "Fuente",     producto: "Nfortec Scutum 650", detalles: "650W, 80+ Gold", precio: 29, anio: 2019 },
+    { tipo: "Caja",       producto: "Nox Infinity Atom", precio: 33, anio: 2019 },
+  ],
+
+  "Periféricos": [
+    { tipo: "Monitor",     producto: "AOC 24G4RE", detalles: "24”, IPS, 180Hz, 1440p, HDR10", precio: 129, anio: 2026 },
+    { tipo: "Monitor",     producto: "AOC 22B1H", detalles: "22”, IPS, 60Hz, 1080p", precio: 79, anio: 2019 },
+    { tipo: "Teclado",     producto: "Ducky One 2 Mini SF", detalles: "Gaming, 66%, switches Cherry Red", precio: 119, anio: 2021 },
+    { tipo: "Ratón",       producto: "Xtrfy M42", detalles: "Gaming, sensor Pixart 3389, 118x63x39mm, 59g", precio: 68, anio: 2023 },
+    { tipo: "Alfombrilla", producto: "Steelseries QcK", detalles: "Heavy, 45x40cm", precio: 20, anio: 2018 },
+    { tipo: "Bungee",      producto: "Fnatic", precio: 20, anio: 2019 },
+    { tipo: "Auriculares", producto: "Audio-Technica ATH-M50x", detalles: "Studio, cerrados, 38Ω", precio: 119, anio: 2019 },
+    { tipo: "Auriculares", producto: "Sennheiser CX300ii", detalles: "In-ear", precio: 20, anio: 2018 },
+    { tipo: "Altavoces",   producto: "Logitech Z333", detalles: "80W", precio: 40, anio: 2019 },
+    { tipo: "Micrófono",   producto: "Blue Snowball Ice", precio: 45, anio: 2022 },
+    { tipo: "Webcam",      producto: "Logitech C270", detalles: "720p", precio: 26, anio: 2022 },
+  ],
+
+  "Set up": [
+    { tipo: "Escritorio", producto: "Ikea (modelo por identificar)", precio: 79, anio: 2018 },
+    { tipo: "Silla",      producto: "Ikea Markus", detalles: "Tela", precio: 119, anio: 2019 },
+  ],
+
+  "TV y ocio": [
+    { tipo: "TV" },
+    { tipo: "Consola", producto: "Nintendo Switch OLED", precio: "—", anio: 2021 },
+  ],
+
+  "Electrodomésticos": [
+    { tipo: "Frigorífico" },
+    { tipo: "Placa" },
+    { tipo: "Horno" },
+    { tipo: "Microondas" },
+    { tipo: "Airfryer", producto: "Cecotec Cecofry 5500 Pro", detalles: "5.5L, 1700W", precio: 90, anio: 2023 },
+    { tipo: "Lavadora" },
+  ],
+};
+
+/* En la watchlist, "precio" es el precio objetivo (el que consideras bien pagado). */
+const WATCHLIST = {
+  "Portables": [
+    { tipo: "Smartphone" },
+    { tipo: "Tablet" },
+    { tipo: "Portátil" },
+    { tipo: "Headphones" },
+    { tipo: "Earphones" },
+    { tipo: "Smartwatch" },
+  ],
+/*
+  "PC": [
+    { tipo: "CPU" },
+    { tipo: "GPU" },
+    { tipo: "Placa Base" },
+    { tipo: "RAM" },
+    { tipo: "Disco Duro" },
+    { tipo: "Fuente" },
+    { tipo: "Caja" },
+  ],
+_*/
+  "Periféricos": [
+    { tipo: "Monitor", detalles: "27”" },
+    { tipo: "Monitor", producto: "AOC 24G4RE", detalles: "24”, IPS, 180Hz, 1440p, HDR10", precio: 130 },
+    { tipo: "Teclado" },
+    { tipo: "Ratón" },
+    { tipo: "Alfombrilla", producto: "Steelseries QcK", detalles: "Heavy, 45x40cm", precio: 30 },
+    { tipo: "Auriculares" },
+    { tipo: "Auriculares" },
+    { tipo: "Altavoces", producto: "Edifier M60", detalles: "BT/USB-C/Aux, 66W, LDAC, Hi-Res", precio: 120 },
+    { tipo: "Webcam" },
+  ],
+
+  "Set up": [
+    { tipo: "Escritorio" },
+    { tipo: "Silla", producto: "Ikea Markus", detalles: "Tela", precio: 160 },
+  ],
+
+  "TV y ocio": [
+    { tipo: "TV", producto: "Samsung S93H", detalles: "55”, QD-OLED, 120-165Hz, HDR10+, sonido 60W, antirreflejos mate, 1400 nits", precio: 1000 },
+    { tipo: "TV", producto: "TCL C7L", detalles: "55”, SQD-MiniLED, 144Hz, Google TV, sonido 60W Bang & Olufsen, 2700 nits", precio: 700 },
+    { tipo: "TV", producto: "LG QNED87", detalles: "43”, MiniLED, 120-144Hz, 1000 nits", precio: 450 },
+    { tipo: "Consola" },
+  ],
+
+  "Electrodomésticos": [
+    { tipo: "Frigorífico", producto: "LG GBBS514CPY", detalles: "186x60cm, 333L, 5 cajones, clase C, acero antihuellas", precio: 650 },
+    { tipo: "Placa",       producto: "Hisense HI6321BSCE", detalles: "7100W", precio: 250 },
+    { tipo: "Horno",       producto: "Hisense BI64223EPX", detalles: "7.8L, 3.5kW, A++", precio: 300 },
+    { tipo: "Microondas",  producto: "LG MH6535GIS", detalles: "25L, 1000W", precio: 100 },
+    { tipo: "Airfryer",    producto: "Cosori Turbo Blaze Chef", detalles: "6.4L, 1700W, más silenciosa", precio: 100 },
+    { tipo: "Airfryer",    producto: "Ninja Max Pro (AF180EU)", detalles: "6.2L, 2000W, más crujientes", precio: 100 },
+    { tipo: "Lavadora",    producto: "LG F2X50S9TLB", detalles: "9kg, 1200rpm, wifi, clase A", precio: 400 },
+  ],
+};
+
+
+/* ==========================================================
+   TEXTOS DE CADA VISTA
+   ========================================================== */
+const VISTAS = {
+  setup: {
+    datos: MI_SETUP,
+    intro: "Lo que tengo y uso habitualmente, con el precio que pagué y el año de compra (en caso de repetir: último precio y primera fecha).",
+    columnaPrecio: "Precio pagado",
+    mostrarAnio: true,
+  },
+  watchlist: {
+    datos: WATCHLIST,
+    intro: "Lo que tengo visto por si quiero cambiar mis productos actuales, o repetirlos si hoy los volvería a comprar. El precio es el que considero bien pagado.",
+    columnaPrecio: "Precio objetivo",
+    mostrarAnio: false,
+  },
+};
+
+
+/* ==========================================================
+   CÓDIGO
+   ========================================================== */
+
+let vistaActual = "setup";
+let busqueda = "";
+
+const $ = (id) => document.getElementById(id);
+
+/* Escapa texto para que no rompa el HTML */
+function escapar(texto) {
+  return String(texto ?? "").replace(/[&<>"]/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])
+  );
+}
+
+/* "Set up" → "set-up", "Periféricos" → "perifericos" (para los enlaces del menú) */
+function crearId(texto) {
+  return "s-" + texto
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-");
+}
+
+/* 866 → "866€" · "—" → "—" · vacío → "" */
+function formatearPrecio(precio) {
+  return typeof precio === "number" ? precio + "€" : (precio ?? "");
+}
+
+/* ----- Estadísticas de arriba ----- */
+function renderEstadisticas() {
+  const enUso = Object.values(MI_SETUP).flat().filter((p) => p.producto);
+  const total = enUso.reduce((suma, p) => suma + (typeof p.precio === "number" ? p.precio : 0), 0);
+  const enWatchlist = Object.values(WATCHLIST).flat().filter((p) => p.producto).length;
+
+  const tarjeta = (valor, texto) =>
+    `<div class="stat"><strong>${valor}</strong><span>${texto}</span></div>`;
+
+  $("stats").innerHTML =
+    tarjeta(enUso.length, "productos en uso") +
+    tarjeta(total.toLocaleString("es-ES") + "€", "pagado en total") +
+    tarjeta(enWatchlist, "en la watchlist");
+}
+
+/* ----- Una fila de la tabla ----- */
+function renderFila(item, vista) {
+  const nombre = item.producto
+    ? escapar(item.producto)
+    : '<span class="undefined">Sin definir</span>';
+
+  return `
+    <tr>
+      <td class="cell-muted"><span class="tag">${escapar(item.tipo)}</span></td>
+      <td class="cell-name">${nombre}</td>
+      <td class="cell-detail">${escapar(item.detalles)}</td>
+      <td class="cell-price">${escapar(formatearPrecio(item.precio))}</td>
+      ${vista.mostrarAnio ? `<td class="cell-muted">${escapar(item.anio)}</td>` : ""}
+    </tr>`;
+}
+
+/* ----- Una sección completa (título + tabla) ----- */
+function renderSeccion(nombre, items, vista) {
+  const rellenos = items.filter((p) => p.producto).length;
+  const contador = `${rellenos} ${rellenos === 1 ? "producto" : "productos"}`;
+
+  const tabla = items.length
+    ? `<div class="table-box">
+         <table>
+           <thead>
+             <tr>
+               <th>Categoría</th>
+               <th>Producto</th>
+               <th>Detalles</th>
+               <th>${vista.columnaPrecio}</th>
+               ${vista.mostrarAnio ? "<th>Año</th>" : ""}
+             </tr>
+           </thead>
+           <tbody>${items.map((item) => renderFila(item, vista)).join("")}</tbody>
+         </table>
+       </div>`
+    : `<div class="table-box"><div class="empty">Aún no hay nada en esta sección.</div></div>`;
+
+  return `
+    <section class="section" id="${crearId(nombre)}">
+      <h2>${escapar(nombre)}</h2>
+      <p class="section__count">${contador}</p>
+      ${tabla}
+    </section>`;
+}
+
+/* ----- Pinta la página según la vista y la búsqueda ----- */
+function render() {
+  const vista = VISTAS[vistaActual];
+  let secciones = "";
+  let menu = "";
+
+  for (const [nombre, items] of Object.entries(vista.datos)) {
+    // Si hay búsqueda, solo se muestran las filas que coincidan
+    const visibles = busqueda
+      ? items.filter((item) => Object.values(item).join(" ").toLowerCase().includes(busqueda))
+      : items;
+
+    if (busqueda && !visibles.length) continue;
+
+    menu += `<a href="#${crearId(nombre)}">${escapar(nombre)}</a>`;
+    secciones += renderSeccion(nombre, visibles, vista);
+  }
+
+  $("intro").textContent = vista.intro;
+  $("nav").innerHTML = menu;
+  $("content").innerHTML =
+    secciones || '<p class="empty">No hay resultados para esa búsqueda.</p>';
+}
+
+/* ----- Cambiar entre Mi setup y Watchlist ----- */
+function cambiarVista(nueva) {
+  vistaActual = nueva;
+  $("btn-setup").setAttribute("aria-pressed", nueva === "setup");
+  $("btn-watchlist").setAttribute("aria-pressed", nueva === "watchlist");
+  render();
+}
+
+/* ----- Eventos ----- */
+$("btn-setup").addEventListener("click", () => cambiarVista("setup"));
+$("btn-watchlist").addEventListener("click", () => cambiarVista("watchlist"));
+$("search").addEventListener("input", (e) => {
+  busqueda = e.target.value.trim().toLowerCase();
+  render();
+});
+
+/* ----- Arranque ----- */
+renderEstadisticas();
+render();
+</script>
+</body>
+</html>
