@@ -11,7 +11,7 @@
 
 <style>
 /* ==========================================================
-   1. COLORES (cambia aquí la paleta de toda la web)
+   1. COLORES
    ========================================================== */
 :root {
   --bg: #eef1f5;            /* fondo de la página */
@@ -269,7 +269,7 @@ footer { padding: 56px 0 48px; color: var(--muted); font-size: .85rem; }
 <body>
 
 <!-- ==========================================================
-     HTML: la estructura. Los textos fijos se editan aquí.
+     HTML: la estructura
      ========================================================== -->
 <header class="top">
   <div class="top__bar"><nav class="nav" id="nav" aria-label="Secciones"></nav></div>
@@ -309,18 +309,14 @@ footer { padding: 56px 0 48px; color: var(--muted); font-size: .85rem; }
 
 <script>
 /* ==========================================================
-   DATOS — AQUÍ ES DONDE EDITAS TU CONTENIDO
+   DATOS — CONTENIDO
    ----------------------------------------------------------
    Cada producto es una línea. Campos:
      tipo      → categoría (Smartphone, CPU, Monitor...)
-     producto  → nombre del producto (déjalo fuera si aún no lo tienes)
+     producto  → nombre del producto
      detalles  → especificaciones
-     precio    → número sin símbolo (866). Si no lo sabes, usa "—" o quítalo
+     precio    → número sin símbolo (866). Si no lo se, usar "—" o quitar
      anio      → año de compra (solo en Mi setup)
-
-   Para añadir un producto: copia una línea y cambia los valores.
-   Para añadir una sección: copia un bloque entero "Nombre": [ ... ],
-   Los huecos sin producto salen como "Sin definir".
    ========================================================== */
 
 const MI_SETUP = {
