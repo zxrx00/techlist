@@ -181,8 +181,12 @@ input:focus-visible {
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 4px;
+  max-width: 100%;
+  overflow-x: auto;        /* en móvil se desliza si no caben los 3 botones */
+  scrollbar-width: none;
 }
 .toggle button {
+  white-space: nowrap;
   border: 0;
   background: none;
   color: var(--muted);
@@ -287,10 +291,8 @@ footer { padding: 56px 0 48px; color: var(--muted); font-size: .85rem; }
     <div class="stats" id="stats"></div>
 
     <div class="controls">
-      <div class="toggle" role="group" aria-label="Vista">
-        <button id="btn-setup" aria-pressed="true">Mi setup</button>
-        <button id="btn-watchlist" aria-pressed="false">Watchlist</button>
-      </div>
+      <!-- Los botones se generan solos desde VISTAS (en el script) -->
+      <div class="toggle" id="toggle" role="group" aria-label="Vista"></div>
       <input class="search" id="search" type="search"
              placeholder="Buscar producto o categoría" aria-label="Buscar">
     </div>
@@ -375,55 +377,35 @@ const MI_SETUP = {
   ],
 };
 
-/* En la watchlist, "precio" es el precio objetivo (el que consideras bien pagado). */
-const WATCHLIST = {
+/* WATCHLIST CALIDAD/PRECIO
+   "precio" es el precio objetivo (el que consideras bien pagado). */
+const WATCHLIST_VALOR = {
   "Portables": [
     { tipo: "Smartphone" },
     { tipo: "Smartphone" },
-    { tipo: "Smartphone" },
-    { tipo: "Headphones" },
-    { tipo: "Headphones", producto: "JBL Tune", detalles: "" },
-    { tipo: "Earphones", producto: "Huawei FreeBuds Pro 5", detalles: "ANC doble motor IA -35 dB, woofer doble imán + tweeter planar, IP57", precio: 160 },
-    { tipo: "Earphones", producto: "Nothing Ear 3(a)", detalles: "ANC 45dB, driver dinámico 12 mm, IP54", precio: 80 },
-    { tipo: "Smartwatch" },
+    { tipo: "Headphones", producto: "JBL Tune 780NC", detalles: "ANC, AAC, 50/76h" },
+    { tipo: "Earphones", producto: "Nothing Ear 3(a)", detalles: "ANC, driver dinámico 12 mm, IP54", precio: 80 },
     { tipo: "Smartwatch" },
   ],
-/*
-  "PC": [
-    { tipo: "CPU" },
-    { tipo: "GPU" },
-    { tipo: "Placa Base" },
-    { tipo: "RAM" },
-    { tipo: "Disco Duro" },
-    { tipo: "Fuente" },
-    { tipo: "Caja" },
-  ],
-*/
+
   "Periféricos": [
-    { tipo: "Monitor", detalles: "27”" },
     { tipo: "Monitor", producto: "AOC 24G4RE", detalles: "24”, IPS, 180Hz, 1440p, HDR10", precio: 130 },
     { tipo: "Teclado" },
-    { tipo: "Teclado" },
-    { tipo: "Ratón" },
     { tipo: "Ratón" },
     { tipo: "Alfombrilla", producto: "Steelseries QcK", detalles: "Heavy, 45x40cm", precio: 30 },
-    { tipo: "Auriculares", producto: "", detalles: "Gaming, sonido 7.1, BT"},
     { tipo: "Auriculares", producto: "HyperX Cloud III", detalles: "Gaming, sonido 7.1, 3.5mm/USB-C/USB-A", precio: 60},
     { tipo: "Auriculares", producto: "Audio-Technica ATH-M50x", detalles: "Studio, cerrados, 38Ω, 3.5mm", precio: 150 },
     { tipo: "Altavoces", producto: "Edifier M60", detalles: "66W, LDAC, Hi-Res, 3.5mm/USB-C/BT, ", precio: 120 },
+    { tipo: "Micrófono" },
   ],
 
   "Set up": [
-    { tipo: "Escritorio" },
-    { tipo: "Silla" },
     { tipo: "Silla", producto: "Ikea Markus", detalles: "Tela", precio: 160 },
   ],
 
   "TV y ocio": [
-    { tipo: "TV", producto: "Samsung S93H", detalles: "55”, QD-OLED, 120-165Hz, HDR10+, sonido 60W, antirreflejos mate, 1400 nits", precio: 1000 },
     { tipo: "TV", producto: "TCL C7L", detalles: "55”, SQD-MiniLED, 144Hz, Google TV, sonido 60W Bang & Olufsen, 2700 nits", precio: 700 },
     { tipo: "TV", producto: "LG QNED87", detalles: "43”, MiniLED, 120-144Hz, 1000 nits", precio: 450 },
-    { tipo: "Consola" },
   ],
 
   "Electrodomésticos": [
@@ -431,26 +413,86 @@ const WATCHLIST = {
     { tipo: "Placa",       producto: "Hisense HI6321BSCE", detalles: "7100W", precio: 250 },
     { tipo: "Horno",       producto: "Hisense BI64223EPX", detalles: "7.8L, 3.5kW, A++", precio: 300 },
     { tipo: "Microondas",  producto: "LG MH6535GIS", detalles: "25L, 1000W", precio: 100 },
-    { tipo: "Airfryer",    producto: "Cosori Turbo Blaze Chef", detalles: "6.4L, 1700W, más silenciosa", precio: 100 },
-    { tipo: "Airfryer",    producto: "Ninja Max Pro (AF180EU)", detalles: "6.2L, 2000W, más crujientes", precio: 100 },
+    { tipo: "Airfryer",    producto: "Cosori Turbo Blaze Chef", detalles: "6.4L, 1700W, silenciosa", precio: 100 },
     { tipo: "Lavadora",    producto: "LG F2X50S9TLB", detalles: "9kg, 1200rpm, wifi, clase A", precio: 400 },
   ],
 };
 
 
+/* WATCHLIST TOP
+   Productos de gama alta, más caros. Mismos campos que la otra watchlist.
+*/
+const WATCHLIST_TOP = {
+  "Portables": [
+    { tipo: "Smartphone" },
+    { tipo: "Smartphone" },
+    { tipo: "Headphones", producto: "Sony WH-1000XM5", detalles: "ANC, LDAC Hi-Res, 20/30h" },
+    { tipo: "Earphones", producto: "Huawei FreeBuds Pro 5", detalles: "ANC, woofer doble imán + tweeter planar, IP57", precio: 160 },
+    { tipo: "Smartwatch" },
+  ],
+
+  "Periféricos": [
+    { tipo: "Monitor" },
+    { tipo: "Teclado" },
+    { tipo: "Ratón" },
+    { tipo: "Auriculares" },
+    { tipo: "Altavoces" },
+    { tipo: "Micrófono" },
+  ],
+
+  "Set up": [
+    { tipo: "Silla" },
+  ],
+
+  "TV y ocio": [
+    { tipo: "TV", producto: "Samsung S93H", detalles: "55”, QD-OLED, 120-165Hz, HDR10+, sonido 60W, antirreflejos mate, 1400 nits", precio: 1000 },
+  ],
+
+  "Electrodomésticos": [
+    { tipo: "Frigorífico", },
+    { tipo: "Placa", },
+    { tipo: "Horno", },
+    { tipo: "Microondas",  },
+    { tipo: "Airfryer", producto: "Ninja Max Pro (AF180EU)", detalles: "6.2L, 2000W, modo extra crujiente", precio: 100 },
+    { tipo: "Lavadora", },
+  ],
+};
+
+
 /* ==========================================================
-   TEXTOS DE CADA VISTA
+   VISTAS — cada una es un botón del selector
+   ----------------------------------------------------------
+   Para añadir otra lista: crea sus datos arriba (igual que
+   WATCHLIST_TOP) y copia uno de estos bloques.
+     boton         → texto del botón
+     statLabel     → texto de la tarjeta de estadísticas
+                     (solo en watchlists; quítalo si no quieres tarjeta)
+     datos         → el objeto con los productos
+     intro         → párrafo que sale bajo el buscador
+     columnaPrecio → título de la columna de precio
+     mostrarAnio   → true solo en Mi setup
    ========================================================== */
 const VISTAS = {
   setup: {
+    boton: "Mi setup",
     datos: MI_SETUP,
     intro: "Lo que tengo y uso habitualmente, con el precio que pagué y el año de compra (en caso de repetir: último precio y primera fecha).",
     columnaPrecio: "Precio pagado",
     mostrarAnio: true,
   },
-  watchlist: {
-    datos: WATCHLIST,
-    intro: "Lo que tengo visto por si quiero cambiar mis productos actuales, repetirlos si hoy los volvería a comprar, o los que considero más recomendables bajo mi punto de vista. El precio es el que considero bien pagado.",
+  valor: {
+    boton: "Watchlist calidad/precio",
+    statLabel: "en watchlist calidad/precio",
+    datos: WATCHLIST_VALOR,
+    intro: "Lo que tengo visto por si quiero cambiar mis productos actuales, o repetirlos si hoy los volvería a comprar, buscando el mejor equilibrio entre calidad y precio. El precio es el que considero bien pagado.",
+    columnaPrecio: "Precio objetivo",
+    mostrarAnio: false,
+  },
+  top: {
+    boton: "Watchlist top",
+    statLabel: "en watchlist top",
+    datos: WATCHLIST_TOP,
+    intro: "Productos de gama alta que me gustaría tener si el presupuesto no fuera tan limitante. El precio es el que considero bien pagado.",
     columnaPrecio: "Precio objetivo",
     mostrarAnio: false,
   },
@@ -491,15 +533,23 @@ function formatearPrecio(precio) {
 function renderEstadisticas() {
   const enUso = Object.values(MI_SETUP).flat().filter((p) => p.producto);
   const total = enUso.reduce((suma, p) => suma + (typeof p.precio === "number" ? p.precio : 0), 0);
-  const enWatchlist = Object.values(WATCHLIST).flat().filter((p) => p.producto).length;
 
   const tarjeta = (valor, texto) =>
     `<div class="stat"><strong>${valor}</strong><span>${texto}</span></div>`;
 
+  // Una tarjeta por cada vista que tenga "statLabel" (las watchlists)
+  const tarjetasWatchlist = Object.values(VISTAS)
+    .filter((v) => v.statLabel)
+    .map((v) => tarjeta(
+      Object.values(v.datos).flat().filter((p) => p.producto).length,
+      v.statLabel
+    ))
+    .join("");
+
   $("stats").innerHTML =
     tarjeta(enUso.length, "productos en uso") +
     tarjeta(total.toLocaleString("es-ES") + "€", "pagado en total") +
-    tarjeta(enWatchlist, "en la watchlist");
+    tarjetasWatchlist;
 }
 
 /* ----- Una fila de la tabla ----- */
@@ -572,17 +622,27 @@ function render() {
     secciones || '<p class="empty">No hay resultados para esa búsqueda.</p>';
 }
 
-/* ----- Cambiar entre Mi setup y Watchlist ----- */
+/* ----- Botones del selector (uno por vista) ----- */
+function renderBotones() {
+  $("toggle").innerHTML = Object.entries(VISTAS)
+    .map(([clave, v]) =>
+      `<button data-vista="${clave}" aria-pressed="${clave === vistaActual}">${escapar(v.boton)}</button>`
+    )
+    .join("");
+}
+
+/* ----- Cambiar de vista ----- */
 function cambiarVista(nueva) {
   vistaActual = nueva;
-  $("btn-setup").setAttribute("aria-pressed", nueva === "setup");
-  $("btn-watchlist").setAttribute("aria-pressed", nueva === "watchlist");
+  renderBotones();
   render();
 }
 
 /* ----- Eventos ----- */
-$("btn-setup").addEventListener("click", () => cambiarVista("setup"));
-$("btn-watchlist").addEventListener("click", () => cambiarVista("watchlist"));
+$("toggle").addEventListener("click", (e) => {
+  const boton = e.target.closest("button[data-vista]");
+  if (boton) cambiarVista(boton.dataset.vista);
+});
 $("search").addEventListener("input", (e) => {
   busqueda = e.target.value.trim().toLowerCase();
   render();
@@ -590,6 +650,7 @@ $("search").addEventListener("input", (e) => {
 
 /* ----- Arranque ----- */
 renderEstadisticas();
+renderBotones();
 render();
 </script>
 </body>
